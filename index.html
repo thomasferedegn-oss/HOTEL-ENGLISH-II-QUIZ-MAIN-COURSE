@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Culinary Arts Quiz with Audio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .pulse { animation: pulse 1.2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden fade-in">
+        <!-- Header -->
+        <div class="bg-indigo-700 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">Culinary Arts & Service Quiz</h1>
+            <p class="text-indigo-100 text-sm mt-1">Meat Types & Service Terminology</p>
+        </div>
+
+        <!-- Registration Screen -->
+        <div id="registration-screen" class="p-8">
+            <div class="space-y-4">
+                <h2 class="text-xl font-semibold text-gray-800">Student Identification</h2>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                    <input type="text" id="student-name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter your full name">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">ID Number</label>
+                    <input type="text" id="student-id" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter your ID">
+                </div>
+                <button onclick="startQuiz()" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition duration-300 mt-6 shadow-lg">START QUIZ</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden p-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mr-4">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="progress-text" class="text-xs font-bold text-gray-500 whitespace-nowrap">1/14</span>
+            </div>
+
+            <div id="question-container">
+                <div class="flex items-start justify-between mb-6">
+                    <p id="question-text" class="text-lg font-medium text-gray-800"></p>
+                    <button onclick="speakText('question')" id="speak-q-btn" class="ml-2 p-2 text-indigo-600 hover:bg-indigo-100 rounded-full transition-all flex-shrink-0 border border-transparent active:scale-95" title="Listen to question">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                    </button>
+                </div>
+
+                <div id="options-container" class="space-y-3"></div>
+                
+                <div id="feedback-area" class="hidden mt-6 p-4 rounded-lg border relative">
+                    <button onclick="speakText('explanation')" id="speak-e-btn" class="absolute top-4 right-4 p-1 text-gray-400 hover:text-indigo-600 transition-colors" title="Listen to explanation">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                    </button>
+                    <p id="feedback-status" class="font-bold mb-2"></p>
+                    <p id="explanation-en" class="text-sm text-gray-700 pr-10"></p>
+                    <p id="explanation-am" class="text-sm text-gray-700 mt-2 italic font-serif border-t pt-2"></p>
+                </div>
+            </div>
+
+            <div class="flex justify-between mt-8">
+                <button id="back-btn" onclick="prevQuestion()" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition">Back</button>
+                <button id="next-btn" onclick="nextQuestion()" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition disabled:opacity-50">Next</button>
+                <button id="submit-btn" onclick="showResults()" class="hidden px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">Submit Quiz</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden p-8 text-center">
+            <div class="mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-4">
+                    <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800">Quiz Completed!</h2>
+                <p id="user-display" class="text-gray-600 mt-2"></p>
+            </div>
+            
+            <div class="bg-gray-50 rounded-xl p-6 mb-8 border border-gray-200">
+                <p class="text-sm uppercase tracking-wider text-gray-500 font-semibold">Your Final Score</p>
+                <p id="final-score" class="text-5xl font-black text-indigo-700 my-2">0/0</p>
+                <p id="score-percentage" class="text-lg font-medium text-gray-600">0%</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+                <button onclick="sendEmail()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg>
+                    Send Score to Teacher
+                </button>
+                <button onclick="location.reload()" class="w-full bg-gray-200 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-300 transition">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = ""; // Provided by environment
+
+        const questions = [
+            { q: "What is Beef?", options: ["Sheep (Under 1 year)", "Goat (Adult)", "Cattle (Adult)", "Deer / Elk"], correct: 2, explainEn: "Beef is meat from adult cattle.", explainAm: "ቢፍ (Beef) ማለት ከትልቅ ከብት የሚገኝ ስጋ ነው።" },
+            { q: "What is Veal?", options: ["Cattle (Adult)", "Sheep (Over 1-2 years)", "Goat (Adult)", "Cattle (Young Calf)"], correct: 3, explainEn: "Veal is meat from young calves.", explainAm: "ቪል (Veal) ማለት ገና ካልበሰሉ ጥጃዎች የሚገኝ ስጋ ነው።" },
+            { q: "What is Lamb?", options: ["Sheep (Under 1 year)", "Sheep (Over 1-2 years)", "Goat (Adult)", "Cattle (Adult)"], correct: 0, explainEn: "Lamb is meat from sheep under 1 year old.", explainAm: "ላምብ (Lamb) እድሜው ከአንድ አመት በታች ከሆነ በግ የሚገኝ ስጋ ነው።" },
+            { q: "What is Mutton?", options: ["Cattle (Young Calf)", "Sheep (Over 1-2 years)", "Deer / Elk", "Goat (Adult)"], correct: 1, explainEn: "Mutton is meat from adult sheep over 1 year old.", explainAm: "ሙተን (Mutton) ማለት ከአዋቂ በግ የሚገኝ ስጋ ነው።" },
+            { q: "What is Venison?", options: ["Goat (Adult)", "Cattle (Adult)", "Deer / Elk", "Sheep (Under 1 year)"], correct: 2, explainEn: "Venison refers to meat from deer or elk.", explainAm: "ቬኒሰን (Venison) ማለት ከአጋዘን የሚገኝ ስጋ ነው።" },
+            { q: "What is Chevon?", options: ["Goat (Adult)", "Sheep (Under 1 year)", "Cattle (Young Calf)", "Deer / Elk"], correct: 0, explainEn: "Chevon is meat derived from an adult goat.", explainAm: "ሼቨን (Chevon) ማለት ከአዋቂ ፍየል የሚገኝ ስጋ ነው።" },
+            { q: "Which is Poultry?", options: ["Beef", "Chicken", "Pork", "Venison"], correct: 1, explainEn: "Poultry includes birds like chicken and turkey.", explainAm: "ፖልትሪ (Poultry) እንደ ዶሮ ያሉ ወፎችን ያጠቃልላል።" },
+            { q: "How would you like your steak?", options: ["Black", "Medium-Rare", "Sunny side up", "With honey"], correct: 1, explainEn: "Steaks are commonly ordered as Medium-Rare.", explainAm: "ስቴክ ሲታዘዝ 'Medium-Rare' ተብሎ ሊታዘዝ ይችላል።" },
+            { q: "How would you like your coffee?", options: ["Well-Done", "Rare", "Iced", "Over-easy"], correct: 2, explainEn: "Coffee can be ordered Iced.", explainAm: "ቡና በበረዶ (Iced) ሊታዘዝ ይችላል።" },
+            { q: "How would you like your tea?", options: ["Over-easy", "With lemon", "Rare", "Scrambled"], correct: 1, explainEn: "Tea is often served with a slice of lemon.", explainAm: "ሻይ ከሎሚ ጋር ሊቀርብ ይችላል።" },
+            { q: "How would you like your eggs?", options: ["Medium-Rare", "Black", "Scrambled", "On the bone"], correct: 2, explainEn: "Eggs can be prepared as scrambled.", explainAm: "እንቁላል በፍርፍር (Scrambled) ሊዘጋጅ ይችላል።" },
+            { q: "What does 'Over-easy' mean for eggs?", options: ["Hard boiled", "Flipped, runny yolk", "Sun-dried", "Well-Done"], correct: 1, explainEn: "Over-easy eggs are flipped but keep a runny yolk.", explainAm: "ኦቨር ኢዚ (Over-easy) ማለት አስኳሉ ሳይደርቅ ተገልብጦ የበሰለ እንቁላል ነው።" },
+            { q: "A ____________ of bread with soup.", options: ["Slice", "Cup", "Gallon", "Pinch"], correct: 0, explainEn: "Soup is usually served with a slice of bread.", explainAm: "ሾርባ ከአንድ ቁራጭ (Slice) ዳቦ ጋር ይቀርባል።" },
+            { q: "Would you like your water ____________?", options: ["Well-done", "Sparkling or Still", "Medium", "Rare"], correct: 1, explainEn: "Water is usually Still or Sparkling.", explainAm: "ውሃ ጋዝ ያለው (Sparkling) ወይም ተራ (Still) ሊሆን ይችላል።" }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let studentInfo = { name: '', id: '' };
+
+        function startQuiz() {
+            const name = document.getElementById('student-name').value;
+            const id = document.getElementById('student-id').value;
+            if(!name || !id) { alert("Fill all fields."); return; }
+            studentInfo = { name, id };
+            document.getElementById('registration-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIdx];
+            const container = document.getElementById('options-container');
+            const feedback = document.getElementById('feedback-area');
+            
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress-text').innerText = `${currentIdx + 1} / ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+            
+            container.innerHTML = '';
+            feedback.classList.add('hidden');
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition flex items-center justify-between group ${userAnswers[currentIdx] !== null ? 'cursor-default' : ''}`;
+                btn.innerHTML = `<span>${opt}</span><div class="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-indigo-500"></div>`;
+                
+                if (userAnswers[currentIdx] !== null) {
+                    btn.disabled = true;
+                    if (i === q.correct) btn.classList.replace('border-gray-200', 'border-green-500'), btn.classList.add('bg-green-50');
+                    else if (i === userAnswers[currentIdx]) btn.classList.replace('border-gray-200', 'border-red-500'), btn.classList.add('bg-red-50');
+                    showFeedback();
+                }
+                btn.onclick = () => selectOption(i);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('back-btn').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+            document.getElementById('next-btn').classList.toggle('hidden', currentIdx === questions.length - 1);
+            document.getElementById('submit-btn').classList.toggle('hidden', currentIdx !== questions.length - 1);
+            document.getElementById('next-btn').disabled = userAnswers[currentIdx] === null;
+        }
+
+        function selectOption(idx) {
+            if(userAnswers[currentIdx] !== null) return;
+            userAnswers[currentIdx] = idx;
+            if(idx === questions[currentIdx].correct) score++;
+            renderQuestion();
+        }
+
+        function showFeedback() {
+            const q = questions[currentIdx];
+            const feedback = document.getElementById('feedback-area');
+            const status = document.getElementById('feedback-status');
+            const isCorrect = userAnswers[currentIdx] === q.correct;
+            feedback.classList.remove('hidden');
+            feedback.className = `mt-6 p-4 rounded-lg border relative ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`;
+            status.innerText = isCorrect ? "✓ Correct!" : `✗ Incorrect. Correct: ${q.options[q.correct]}`;
+            status.className = `font-bold mb-1 ${isCorrect ? 'text-green-700' : 'text-red-700'}`;
+            document.getElementById('explanation-en').innerText = q.explainEn;
+            document.getElementById('explanation-am').innerText = q.explainAm;
+        }
+
+        function nextQuestion() { currentIdx++; renderQuestion(); }
+        function prevQuestion() { currentIdx--; renderQuestion(); }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('user-display').innerText = `Student: ${studentInfo.name} (${studentInfo.id})`;
+            document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+            document.getElementById('score-percentage').innerText = `${Math.round((score/questions.length)*100)}%`;
+        }
+
+        function sendEmail() {
+            const subject = encodeURIComponent(`Quiz Result: ${studentInfo.name}`);
+            const body = encodeURIComponent(`Student: ${studentInfo.name}\nScore: ${score}/${questions.length}`);
+            window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+        }
+
+        // --- UPDATED BRITISH SPEAKER ENGINE ---
+        async function speakText(type) {
+            const textToSpeak = type === 'question' ? questions[currentIdx].q : questions[currentIdx].explainEn;
+            const btn = type === 'question' ? document.getElementById('speak-q-btn') : document.getElementById('speak-e-btn');
+            
+            btn.classList.add('pulse');
+            btn.disabled = true;
+
+            try {
+                // Fetching from TTS model with Puck (British English voice)
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ 
+                            parts: [{ text: `Say in a polite British accent: ${textToSpeak}` }] 
+                        }],
+                        generationConfig: {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: { 
+                                voiceConfig: { 
+                                    prebuiltVoiceConfig: { voiceName: "Puck" } // Puck is the British voice
+                                } 
+                            }
+                        }
+                    })
+                });
+
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                
+                const result = await response.json();
+                const audioPart = result.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                const audioBase64 = audioPart?.inlineData?.data;
+                
+                if (!audioBase64) throw new Error("No audio data found");
+
+                const audioBlob = pcmToWav(audioBase64, 24000);
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const audio = new Audio(audioUrl);
+                
+                audio.onended = () => {
+                    btn.classList.remove('pulse');
+                    btn.disabled = false;
+                    URL.revokeObjectURL(audioUrl);
+                };
+                
+                await audio.play();
+            } catch (err) {
+                console.error("British Speaker Error:", err);
+                btn.classList.remove('pulse');
+                btn.disabled = false;
+            }
+        }
+
+        function pcmToWav(base64, sampleRate) {
+            const binary = window.atob(base64);
+            const len = binary.length;
+            const buffer = new ArrayBuffer(44 + len);
+            const view = new DataView(buffer);
+            const writeString = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + len, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); 
+            view.setUint16(22, 1, true); 
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true); 
+            view.setUint16(32, 2, true); 
+            view.setUint16(34, 16, true); 
+            writeString(36, 'data');
+            view.setUint32(40, len, true);
+            for (let i = 0; i < len; i++) view.setUint8(44 + i, binary.charCodeAt(i));
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+    </script>
+</body>
+</html>
